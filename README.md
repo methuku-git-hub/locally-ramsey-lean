@@ -6,7 +6,7 @@ This branch contains the Lean 4 formalization in progress of the December
 working note. The [registered version](https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-26-000030&version=1)
 covers the earlier theorem, whose lower bound has exponent $7/2-o(1)$.
 
-## Abstract of the December note
+## Abstract
 
 Let $m(n)$ be the least $m$ for which there is a graph on $n$ vertices
 in which every set of $m$ vertices contains both a clique and an independent
@@ -18,14 +18,13 @@ $$
 $$
 
 for an absolute constant $C$. In particular, $m(n)$ grows faster than
-every fixed power of $\log n$. This answers negatively a question of
-Erdős (1991) about the third power and a question of Alon and Sudakov
-(2007) about the hundredth power.
+every fixed power of $\log n$. This gives negative answers to a question
+of Erdős (1991) and a question of Alon and Sudakov (2007).
 
 ## What Lean has checked
 
-The [upper bound and the cubic case](LocallyRamsey/Power/Questions.lean)
-are unconditional. The stronger lower bound and the hundredth-power case
+Lean has verified the [upper bound and the negative answer to Erdős’s question](LocallyRamsey/Power/Questions.lean).
+The stronger lower bound and the answer to Alon and Sudakov’s question
 still depend on two probabilistic steps. The precise hypotheses are
 [`SamplingTrees` and `SamplingBranches`](LocallyRamsey/Power/Parameters.lean).
 They are propositions passed as arguments to theorems, with no added axioms.
