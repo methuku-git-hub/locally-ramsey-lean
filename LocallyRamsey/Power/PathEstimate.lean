@@ -1,15 +1,16 @@
 module
 
 public import LocallyRamsey.Power.Restrictions
+public import LocallyRamsey.Power.Sampling
 
 @[expose] public section
 
 /-! # The path argument
 
 This file isolates the probabilistic input still needed for the second tree.
-For each step the input specifies finite variables, bounds on support sizes,
-and the local alternative in Lemma 7. It does not assume the recurrence or
-the final bound on the width.
+For each step the input specifies the finite variables, support sizes
+and symmetry and information hypotheses of the conditional experiment.
+The two local inequalities and the final width bound then follow.
 -/
 
 namespace LocallyRamsey.Power
@@ -51,14 +52,12 @@ def PathInput (G : SimpleGraph V) (f : Path q d ↪ V) (m r : ℕ) (Q : ℝ) : P
     ∃ K H : ℕ → ℝ,
       (∀ i, 0 ≤ K i) ∧ (∀ i, 0 ≤ H i) ∧ K 0 ≤ d*Q ∧ H 0 ≤ d*Q ∧
       (∀ i : Fin d, RepresentsStep (arity t i) Q (K i.val) (H i.val) (K (i.val+1)) (H (i.val+1))) ∧
-      (∀ i : Fin d, 1000000 ≤ arity t i / 2 →
-        ((arity t i / 2 : ℕ) : ℝ) * Q / 16 < K i.val ∨
-        √(arity t i : ℝ) * Q / 1000 ≤ H i.val - H (i.val+1))
+      (∀ i : Fin d, SampleInput (arity t i) Q (K i.val) (H i.val - H (i.val+1)))
 
 /-- With this input, some restriction keeps exactly `m^d` vertices and
 has no clique of order `r`. -/
 theorem restriction_without_clique {G : SimpleGraph V} {f : Path q d ↪ V} {Q : ℝ}
-    (hd : 0 < d) (hm : m ≤ q) (hr : exp (20*d) ≤ (r : ℝ)) (hQ : 0 < Q)
+    (hd : 0 < d) (hm : m ≤ q) (hr : exp (20*d) ≤ (r : ℝ)) (hQ : 60000 ≤ Q)
     (path : PathInput G f m r Q) :
     ∃ B : Finset V, B.card = m^d ∧ ¬ ∃ K ⊆ B, G.IsNClique r K := by
   by_contra! hall
@@ -67,7 +66,8 @@ theorem restriction_without_clique {G : SimpleGraph V} {f : Path q d ↪ V} {Q :
   obtain ⟨A, t, ha, hw, hf⟩ := frequent_clique_shape hd hm hr h
   obtain ⟨K, H, hK, hH, h₀, h₁, step, sample⟩ := path A t ha hf
   have hs (i : Fin d) := RepresentsStep.bounds (by unfold arity; omega) (step i)
-  have he := width_le t K H hQ hK hH h₀ h₁ (fun i => (hs i).1) (fun i => (hs i).2) sample
+  have he := width_le t K H (by linarith : 0 < Q) hK hH h₀ h₁ (fun i => (hs i).1)
+    (fun i => (hs i).2) (fun i => sampling_alternative hQ (sample i))
   linarith [Nat.cast_nonneg (α := ℝ) d]
 
 private theorem independent_in_range {b k a : ℕ} {G : SimpleGraph V} {f : Path b a ↪ V}
@@ -81,7 +81,7 @@ private theorem independent_in_range {b k a : ℕ} {G : SimpleGraph V} {f : Path
 
 /-- Finite reduction at a fixed choice of parameters. -/
 theorem threshold_from_trees {a b k n : ℕ} {Q : ℝ}
-    (hd : 0 < d) (hm : m ≤ q) (hr : exp (20*d) ≤ (r : ℝ)) (hQ : 0 < Q)
+    (hd : 0 < d) (hm : m ≤ q) (hr : exp (20*d) ≤ (r : ℝ)) (hQ : 60000 ≤ Q)
     (hk : k^a < r)
     (trees : ∀ G : SimpleGraph (Fin n),
       Mixed (dense G b k) (sparse G q Q) (a+d) Set.univ)

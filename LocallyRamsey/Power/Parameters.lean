@@ -96,7 +96,7 @@ theorem finite_lower {n r : ℕ} (hr : 0 < r) (hv : 10000 ≤ √(log (r : ℝ))
   have he : v^2 = log (r : ℝ) := sq_sqrt (log_natCast_nonneg r)
   have he' : exp (v^2) = (r : ℝ) := by rw [he, exp_log (by positivity)]
   have hd : 0 < d v := Nat.floor_pos.mpr (by nlinarith)
-  have hq : 0 < Q v := by unfold Q; linarith
+  have hq : 60000 ≤ Q v := by unfold Q; linarith
   have h₁ : exp (20*d v) ≤ (r : ℝ) := by
     apply le_trans _ he'.le
     rw [exp_le_exp]

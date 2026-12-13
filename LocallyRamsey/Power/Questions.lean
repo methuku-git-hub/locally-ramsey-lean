@@ -191,4 +191,30 @@ theorem alon_sudakov_of_lower (lower : LowerEstimate) :
   filter_upwards [natural_power_of_lower lower 100] with n hn G hG
   exact hn.not_ge (threshold_le_iff.mpr ⟨G, hG⟩)
 
+/-- The asymptotic assertion in the abstract, for an arbitrary fixed
+real exponent. Increasing the exponent by one after rounding leaves
+a factor of at least the logarithm in the ratio. -/
+theorem power_ratio_of_lower (lower : LowerEstimate) (p : ℝ) :
+    Tendsto (fun n : ℕ => (threshold n (target n) : ℝ) / (log (n : ℝ))^p) atTop atTop := by
+  have hg : Tendsto (fun n : ℕ => log (n : ℝ)) atTop atTop :=
+    tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+  apply tendsto_atTop.mpr
+  intro M
+  filter_upwards [hg.eventually_ge_atTop (max M 1), every_power_of_lower lower (⌈p⌉₊+1)]
+    with n hn h
+  have hm := (le_max_left M 1).trans hn
+  have h₁ := (le_max_right M 1).trans hn
+  have h₂ : 0 < log (n : ℝ) := by linarith
+  have hb : log (n : ℝ) ≤ logb 2 (n : ℝ) := by
+    rw [logb, le_div_iff₀ (log_pos (by norm_num : (1 : ℝ) < 2))]
+    nlinarith [log_two_lt_d9]
+  refine hm.trans ((le_div_iff₀ (rpow_pos_of_pos h₂ p)).mpr ?_)
+  calc
+    _ = log (n : ℝ) ^ (p+1) := by rw [rpow_add h₂, rpow_one, mul_comm]
+    _ ≤ log (n : ℝ) ^ ((↑(⌈p⌉₊+1 : ℕ)) : ℝ) :=
+      rpow_le_rpow_of_exponent_le h₁ (by push_cast; linarith [Nat.le_ceil p])
+    _ = log (n : ℝ) ^ (⌈p⌉₊+1 : ℕ) := rpow_natCast _ _
+    _ ≤ logb 2 (n : ℝ) ^ (⌈p⌉₊+1 : ℕ) := pow_le_pow_left₀ h₂.le hb _
+    _ ≤ _ := Nat.le_of_ceil_le h.le
+
 end LocallyRamsey.Power

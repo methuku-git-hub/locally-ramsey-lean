@@ -30,6 +30,10 @@ still depend on two probabilistic steps. The precise hypotheses are
 [`SamplingTrees` and `SamplingBranches`](LocallyRamsey/Power/Parameters.lean).
 They are propositions passed as arguments to theorems, with no added axioms.
 
+* [PairGame](LocallyRamsey/Power/PairGame.lean) proves Lemma 2 for
+  $0 < \varepsilon \le 1/10$ and $T\varepsilon \ge 1$. It uses
+  [finite minimax and compactness](LocallyRamsey/Power/Game.lean)
+  and the [completion of a partial change of measure](LocallyRamsey/Power/Densities.lean).
 * [Trees](LocallyRamsey/Power/Trees.lean) extracts one of the two regular
   trees after a successful sample and bounds the size of independent sets
   in the first tree.
@@ -45,24 +49,41 @@ They are propositions passed as arguments to theorems, with no added axioms.
   [Projection](LocallyRamsey/Power/Projection.lean) and
   [Light](LocallyRamsey/Power/Light.lean) prove the information gain
   per draw in Lemma 7 under the label entropy and symmetry hypotheses.
+  [Survival](LocallyRamsey/Power/Survival.lean) counts the restrictions
+  retaining any specified set of labels. [Labels](LocallyRamsey/Power/Labels.lean)
+  and [Sampling](LocallyRamsey/Power/Sampling.lean) derive the local
+  alternative from the stated properties of the conditional experiment.
 * [PathEstimate](LocallyRamsey/Power/PathEstimate.lean) and
   [Parameters](LocallyRamsey/Power/Parameters.lean) combine the two cases
   and check all rounding in the final size estimates. The reduction to
   [Alon and Sudakov's formulation](https://arxiv.org/pdf/0706.4099#page=7)
   uses natural logarithms for both the target and the test size.
 
-The first open step is to construct the initial tree in every graph by
-the pair and many-vertex sampling arguments of Sections 1–3. The second
-is to construct the path observations after conditioning on a frequent
-shape, and prove the local information bound of Lemma 7.
+Two steps remain to prove the December lower bound in Lean.
 
-Run `lake build LocallyRamsey` to check this branch. The existing
-Challenge, Solution, Comparator configuration and registration metadata
-below concern the November result only.
+1. Starting with the pair lemma, prove the estimates for many vertices
+   under conditioning (Lemma 3) and obtain a simultaneous successful
+   sample for the initial tree (the probabilistic part of Lemma 4).
+2. Starting with a frequent shape, construct the random path in the
+   surviving clique. Verify the support, symmetry and information
+   conditions in [`RepresentsStep`](LocallyRamsey/Power/PathEstimate.lean)
+   and [`SampleInput`](LocallyRamsey/Power/Sampling.lean) for that path.
+
+### Checking the December development
+
+Run `lake build LocallyRamsey` and then `lake env leanchecker --verbose LocallyRamsey.Power`.
+The [axiom report](verification/power-axioms.log) covers the main new results.
+For a conditional statement, `#print axioms` checks the proof of the implication.
+Use `#check` to inspect the hypotheses that remain.
+
+The existing Challenge, Solution, Comparator configuration and registration
+metadata concern the November result only.
 
 ## Registered November theorem
 
 ### The mathematical statement
+
+In this section $\log$ denotes the logarithm to base two.
 
 **Theorem 1.** For every $\varepsilon>0$ and all sufficiently large $n$,
 
@@ -116,9 +137,9 @@ lake build LocallyRamsey +Challenge:olean +Solution:olean
 lake comparator --config comparator.json
 ```
 
-## Verification
+## Verification of the November theorem
 
-Palomar registered both bounds as
+Palomar registered both November bounds as
 [PALOMAR-2026-11-26-000030, version 1](https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-26-000030&version=1).
 The registered source is commit `c0e129b37ab3fc891b2fb7b7dda9583b2b2530b9`.
 
@@ -129,6 +150,10 @@ used by the two proofs. The local macOS run used Comparator's sandbox-disabled
 option.
 
 ## Sources and attribution
+
+The December development follows *Bounds for locally Ramsey graphs*,
+working note of 12 December 2026. The SHA-256 of the four-author source is
+`3af593a5722b56c75401b734565e0501f33c27acc7f22c0263eaeae78ce82e1b`.
 
 The mathematical source of the registered result is Theorem 1 of the revised 23 November 2026
 manuscript. [`formalization.yaml`](formalization.yaml) records the source
