@@ -40,6 +40,11 @@ They are propositions passed as arguments to theorems, with no added axioms.
   [Hybrid](LocallyRamsey/Power/Hybrid.lean) prove the entropy inequality
   in Lemma 6 on finite uniform spaces. [Budget](LocallyRamsey/Power/Budget.lean)
   sums it over the levels and derives the width bound from Lemma 7.
+* [Transversals](LocallyRamsey/Power/Transversals.lean) passes from
+  transversal edge counts to probabilities for independent draws.
+  [Projection](LocallyRamsey/Power/Projection.lean) and
+  [Light](LocallyRamsey/Power/Light.lean) prove the information gain
+  per draw in Lemma 7 under the label entropy and symmetry hypotheses.
 * [PathEstimate](LocallyRamsey/Power/PathEstimate.lean) and
   [Parameters](LocallyRamsey/Power/Parameters.lean) combine the two cases
   and check all rounding in the final size estimates. The reduction to

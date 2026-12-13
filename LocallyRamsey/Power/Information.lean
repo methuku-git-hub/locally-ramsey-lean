@@ -101,17 +101,16 @@ private theorem sum_cell_weights (A : Ω → α) (X : Ω → β) (w : α → β 
         show X ω = X y from congrArg Prod.snd h]
     _ = _ := by rw [sum_const, nsmul_eq_mul, mul_div_cancel₀ _ (cell_pos _ _).ne']
 
-/-- A code assigning total weight at most one after each observation
-bounds the conditional entropy by its mean negative log weight. -/
-theorem entropy_le_cost (A : Ω → α) (X : Ω → β) (w : α → β → ℝ)
+/-- A bound on the mean total code weight suffices for the entropy bound. -/
+theorem entropy_le_mean_cost (A : Ω → α) (X : Ω → β) (w : α → β → ℝ)
     (hp : ∀ ω, 0 < w (A ω) (X ω))
-    (hw : ∀ v, (∑ x ∈ (cell A v).image X, w (A v) x) ≤ 1) :
+    (hw : (∑ v, ∑ x ∈ (cell A v).image X, w (A v) x) ≤ ∑ _v : Ω, (1 : ℝ)) :
     entropy X A ≤ (∑ ω, -log (w (A ω) (X ω))) / Fintype.card Ω := by
   let B := joint A X
   let f := fun ω => w (A ω) (X ω) / ((cell B ω).card : ℝ)
   have hh : (∑ ω, ((cell A ω).card : ℝ) * f ω) ≤ ∑ _ω : Ω, (1 : ℝ) := by
     rw [← sum_cells]
-    exact sum_le_sum fun v _ => (sum_cell_weights A X w v).trans_le (hw v)
+    exact (sum_congr rfl (fun v _ => sum_cell_weights A X w v)).trans_le hw
   have hs : (∑ ω, ((log ((cell A ω).card : ℝ) - log ((cell B ω).card : ℝ)) -
       -log (w (A ω) (X ω)))) ≤ 0 := by
     refine le_trans (b := ∑ ω, (((cell A ω).card : ℝ) * f ω - 1)) ?_
@@ -125,6 +124,13 @@ theorem entropy_le_cost (A : Ω → α) (X : Ω → β) (w : α → β → ℝ)
   unfold entropy residual
   rw [← sub_div]
   exact div_le_div_of_nonneg_right hs (by positivity)
+
+/-- Each possible observation may have its own code. -/
+theorem entropy_le_cost (A : Ω → α) (X : Ω → β) (w : α → β → ℝ)
+    (hp : ∀ ω, 0 < w (A ω) (X ω))
+    (hw : ∀ v, (∑ x ∈ (cell A v).image X, w (A v) x) ≤ 1) :
+    entropy X A ≤ (∑ ω, -log (w (A ω) (X ω))) / Fintype.card Ω :=
+  entropy_le_mean_cost A X w hp (sum_le_sum fun v _ => hw v)
 
 /-- A bound on the number of possible values in each history suffices. -/
 theorem entropy_le_log [Nonempty Ω] (A : Ω → α) (X : Ω → β) {N : ℝ}

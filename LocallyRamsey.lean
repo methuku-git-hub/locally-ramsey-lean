@@ -50,3 +50,4 @@ public import LocallyRamsey.Lower.RetentionRule
 public import LocallyRamsey.Lower.InitialRule
 public import LocallyRamsey.Lower.MainBound
 public import LocallyRamsey.Power.Parameters
+public import LocallyRamsey.Power.Light
