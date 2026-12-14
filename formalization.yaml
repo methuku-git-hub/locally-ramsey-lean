@@ -1,13 +1,19 @@
 version: "v0.4"
 project:
   name: "Upper and lower bounds for locally Ramsey graphs"
-  description: >-
-    Let m(n) be the least m for which there is an n-vertex graph in which
-    every set of m vertices contains both a clique and an independent set
-    of order ⌈log₂ n⌉. We prove that there are absolute constants c,C > 0
-    such that c (ln ln n)² / ln ln ln n ≤ ln m(n) ≤ C (ln ln n)² for all
-    sufficiently large n. In particular, m(n) grows faster than every fixed
-    power of log n. This gives negative answers to a question of Erdős
+  description: |-
+    Let $m(n)$ be the least $m$ for which there is a graph on $n$ vertices
+    in which every set of $m$ vertices contains both a clique and an independent
+    set of order $\lceil\log_2 n\rceil$. We prove that there are absolute
+    constants $c,C>0$ such that, for all sufficiently large $n$,
+
+    $$
+    c\,\frac{(\ln\ln n)^2}{\ln\ln\ln n} \le \ln m(n) \le C(\ln\ln n)^2.
+    $$
+
+    Thus the upper and lower bounds on $\ln m(n)$ differ by a factor of
+    order $\ln\ln\ln n$. In particular, $m(n)$ grows faster than every fixed
+    power of $\log n$. This gives negative answers to a question of Erdős
     (1991) and a question of Alon and Sudakov (2007).
   authors: ["Abhishek Methuku"]
   responsible_maintainers: ["Abhishek Methuku"]
