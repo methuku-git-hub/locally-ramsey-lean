@@ -1,6 +1,6 @@
 name = "LocallyRamsey"
 version = "0.1.0"
-defaultTargets = ["LocallyRamsey", "Solution"]
+defaultTargets = ["Solution"]
 
 [[require]]
 name = "mathlib"
@@ -15,3 +15,6 @@ name = "Challenge"
 
 [[lean_lib]]
 name = "Solution"
+
+[[lean_lib]]
+name = "Consequences"

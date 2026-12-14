@@ -18,95 +18,110 @@ order $\ln\ln\ln n$. In particular, $m(n)$ grows faster than every fixed
 power of $\log n$. This gives negative answers to a question of Erdős
 (1991) and a question of Alon and Sudakov (2007).
 
-## Registered November theorem
+## Lean formalisation
 
-The [Palomar entry](https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-26-000030&version=1),
-Challenge and Solution below concern the earlier theorem of 23 November 2026.
+[Theorem 1](Solution.lean) proves both inequalities together. The same two
+positive constants and the same starting value of $n$ work throughout.
+There are no additional hypotheses.
 
-### The mathematical statement
+The [independent statement](Challenge.lean) defines `threshold n (target n)`
+as $m(n)$. A graph has vertex set $\{0,\ldots,n-1\}$. We take the
+least $m$ for which some graph has the required property on every set
+of exactly $m$ vertices. In Lean, an independent set is a clique in the
+complement. The condition holds vacuously for $m=n+1$, so the set over
+which we take the minimum is nonempty.
 
-In this section $\log$ denotes the logarithm to base two.
+[Consequences.lean](Consequences.lean) proves that
+$m(n)/(\ln n)^p\to\infty$ for every fixed real $p$ and states the two
+negative answers with the logarithm conventions of the original questions.
+These corollaries are checked separately.
 
-**Theorem 1.** For every $\varepsilon>0$ and all sufficiently large $n$,
+### The lower bound
 
-$$
-\frac{(\log n)^{7/2}}{(\log\log n)^{24}}
-<m(n)\le 2^{(9/2+\varepsilon)(\log\log n)^2}.
-$$
+Put $r=\lceil\log_2 n\rceil$ and $u=\ln r$. Suppose every set of
+$\lceil e^{u^3}\rceil$ vertices contains an independent set of order $r$.
+To find a large set containing no clique of order $r$,
+we sample vertices at the leaves of a binary tree. At a node we choose
+a random probability distribution of mean equal to the current distribution
+and give it to both children. We then sample independently below the
+children. The difficulty is that the leaves of a clique can be chosen
+after all the random choices have been made.
 
-### Exact Lean statements
+The [distribution lemma](LocallyRamsey/Short/LemmaTwo.lean) controls
+the chance of an edge even when the vertices have specified weights.
+The same rule works for all choices of weights made before the draw.
+If no such rule exists, we use [shared random choices](LocallyRamsey/Short/Design.lean)
+to construct a set with no large independent set. The [estimate for a
+fixed group of positions](LocallyRamsey/Short/Rows.lean) and the
+[sampling argument](LocallyRamsey/Short/Contradiction.lean) give the
+contradiction.
 
-In the `LocallyRamsey` namespace, [`threshold n (target n)`](Challenge.lean#L28)
-is $m(n)$, with [`target n`](Challenge.lean#L33) equal to $\lceil\log n\rceil$.
-The statement of [`lower_bound`](Challenge.lean#L37) is
+A [branching pattern](LocallyRamsey/Short/Pattern.lean) specifies the
+levels at which we must take both children. At every other level we
+may choose one child separately at each node. A clique of order $r$
+gives at least $r$ patterns. For each pattern we define a score between
+zero and one that is one whenever the clique witnesses that pattern.
+At a branching we test the left subtree inside the neighbourhood of
+each candidate vertex on the right. [The resulting estimate](LocallyRamsey/Short/Contraction.lean)
+makes patterns with many branchings unlikely. There are too few patterns
+with few branchings to account for a large clique. The [final counting
+argument](LocallyRamsey/Short/Threshold.lean) gives the lower bound.
 
-```lean
-theorem lower_bound :
-    ∃ n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n →
-      (Real.logb 2 (n : ℝ)) ^ (7 / 2 : ℝ) / (Real.logb 2 (Real.logb 2 (n : ℝ))) ^ 24
-        < (threshold n (target n) : ℝ)
-```
+### The upper bound
 
-The statement of [`upper_bound`](Challenge.lean#L45) is
+In the [binary construction](LocallyRamsey/Upper/LocalBound.lean) we
+duplicate the vertices, copy the adjacencies and reverse pairs independently
+with a small probability. Cliques found inside different branches can be
+joined by exposing the reversals between the branches. The same argument
+works in the complement. [Bounds.lean](LocallyRamsey/Short/Bounds.lean)
+converts the sharper estimate already proved for this construction to
+the natural logarithms of Theorem 1.
 
-```lean
-theorem upper_bound :
-    ∀ ε : ℝ, 0 < ε → ∃ n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n →
-      (threshold n (target n) : ℝ) ≤
-        (2 : ℝ) ^ ((9 / 2 + ε) * (Real.logb 2 (Real.logb 2 (n : ℝ))) ^ 2)
-```
+### Verification
 
-### Proof entry point
+The [axiom audit](verification/december/axioms.log) lists only
+`propext`, `Classical.choice` and `Quot.sound` for Theorem 1 and its
+corollaries. The sole proof placeholder is in the independent statement
+in `Challenge.lean`. The [solution](Solution.lean) combines the proof of
+the distribution lemma with the bounds derived from it.
 
-[`Challenge.lean`](Challenge.lean) independently states the two bounds and
-uses the intentional placeholders required for the comparison.
-[`Solution.lean`](Solution.lean) supplies both proofs from the
-[lower-bound](LocallyRamsey/Lower/MainBound.lean) and
-[upper-bound](LocallyRamsey/Upper/LocalBound.lean) developments. Comparator
-checks the statements and proofs in separate environments.
+The [local comparison](verification/december/comparator.log) checked
+the full theorem against the independent statement with Lean and NanoDa.
+A [second run](verification/december/independent.log) also passed con-ron
+and con-leche.
+Local tests on macOS used Comparator's option to disable its Linux sandbox.
+See the [verification record](verification/december/README.md) for the
+commands, times and additional checks.
 
 ## Building
 
-The project uses Lean `v4.35.0`, pinned in [`lean-toolchain`](lean-toolchain),
-with dependencies pinned in [`lake-manifest.json`](lake-manifest.json).
-With Git and [Elan](https://github.com/leanprover/elan) installed, run
+The [toolchain](lean-toolchain) pins Lean 4.35.0 and the
+[manifest](lake-manifest.json) pins the dependencies. With Git and
+[Elan](https://github.com/leanprover/elan) installed, run
 
 ```bash
-git clone https://github.com/methuku-git-hub/locally-ramsey-lean.git
+git clone --branch superpolylog https://github.com/methuku-git-hub/locally-ramsey-lean.git
 cd locally-ramsey-lean
-git checkout c0e129b37ab3fc891b2fb7b7dda9583b2b2530b9
 lake exe cache get
-lake build LocallyRamsey +Challenge:olean +Solution:olean
+lake build +Challenge:olean +Solution:olean
 lake comparator --config comparator.json
+lake build +Consequences:olean
 ```
 
-## Verification of the November theorem
-
-Palomar registered both November bounds as
-[PALOMAR-2026-11-26-000030, version 1](https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-26-000030&version=1).
-The registered source is commit `c0e129b37ab3fc891b2fb7b7dda9583b2b2530b9`.
-
-The [local Comparator run](verification/comparator-theorem1.log) checked both
-bounds with Lean's kernel and NanoDa. The [axiom audit](verification/axioms.log)
-records `propext`, `Classical.choice` and `Quot.sound` as the only axioms
-used by the two proofs. The local macOS run used Comparator's sandbox-disabled
-option.
+The default build selects the solution and its dependencies. The
+comparison command above uses the Linux sandbox.
 
 ## Sources and attribution
 
-The abstract states Theorem 1 of *Upper and lower bounds for locally Ramsey graphs*,
-working draft of 13 December 2026. The SHA-256 of the PDF is
-`a2566ee41977d2112ac0375c46e8580112bc7cca90ee20e40336fb42e1ab7ea1`.
+The mathematical source is Theorem 1 of *Upper and lower bounds for locally
+Ramsey graphs*, working draft of 13 December 2026. The [project metadata](formalization.yaml)
+records the source PDF hash and explains where the formal proof differs
+from the manuscript. Abhishek Methuku directed the formalisation and
+maintains the repository. OpenAI Codex developed and checked the Lean proofs
+under his direction.
 
-The mathematical source of the registered result is Theorem 1 of the revised 23 November 2026
-manuscript. [`formalization.yaml`](formalization.yaml) records the source
-hash and the scope of the formalization.
+The [November formalisation](https://github.com/methuku-git-hub/locally-ramsey-lean/tree/c0e129b37ab3fc891b2fb7b7dda9583b2b2530b9)
+was registered as [PALOMAR-2026-11-26-000030, version 1](https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-26-000030&version=1).
+That registration covers the earlier theorem of 23 November 2026.
 
-Abhishek Methuku is the formalization author and responsible maintainer.
-OpenAI Codex developed and checked the Lean proofs under his direction.
-
-## License and further reading
-
-The repository is licensed under [Apache 2.0](LICENSE). See the
-[project metadata](formalization.yaml) and the
-[Comparator configuration](comparator.json) for further details.
+[Apache 2.0 licence](LICENSE)

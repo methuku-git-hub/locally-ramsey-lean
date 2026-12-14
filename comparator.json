@@ -2,8 +2,7 @@
   "challenge_module": "Challenge",
   "solution_module": "Solution",
   "theorem_names": [
-    "LocallyRamsey.lower_bound",
-    "LocallyRamsey.upper_bound"
+    "LocallyRamsey.locally_ramsey_bounds"
   ],
   "definition_names": [],
   "permitted_axioms": [

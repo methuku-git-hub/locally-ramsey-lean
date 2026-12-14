@@ -1,17 +1,14 @@
 version: "v0.4"
 project:
-  name: "Improved bounds for locally Ramsey graphs"
+  name: "Upper and lower bounds for locally Ramsey graphs"
   description: >-
-    With logarithms to base two, let m(n) be the least m for which some
-    n-vertex graph contains both a clique and an independent set of order
-    ⌈log n⌉ in every set of m vertices. In 1991 Erdős asked whether
-    m(n) ≤ ⌈(log n)^3⌉ for arbitrarily large n. We answer this question
-    negatively by proving that m(n) > (log n)^(7/2)/(log log n)^24
-    for all sufficiently large n, improving a bound of Alon and Sudakov
-    (2007). We also give a simple construction that improves the upper
-    bound of Alon, Bucić and Sudakov (2021) from
-    2^(2^((log log n)^(1/2+o(1)))) to 2^((9/2+o(1))(log log n)^2).
-    Both bounds are formalized in Lean 4.
+    Let m(n) be the least m for which there is an n-vertex graph in which
+    every set of m vertices contains both a clique and an independent set
+    of order ⌈log₂ n⌉. We prove that there are absolute constants c,C > 0
+    such that c (ln ln n)² / ln ln ln n ≤ ln m(n) ≤ C (ln ln n)² for all
+    sufficiently large n. In particular, m(n) grows faster than every fixed
+    power of log n. This gives negative answers to a question of Erdős
+    (1991) and a question of Alon and Sudakov (2007).
   authors: ["Abhishek Methuku"]
   responsible_maintainers: ["Abhishek Methuku"]
   license: "Apache-2.0"
@@ -19,28 +16,34 @@ classification:
   arxiv: ["math.CO"]
   msc2020: ["05C55", "05D10"]
 sources:
-  - title: "Improved bounds for locally Ramsey graphs"
-    type: "paper"
+  - title: "Upper and lower bounds for locally Ramsey graphs"
+    type: "working draft"
     relationship: "formalizes"
     authors:
       - "József Balogh"
       - "Matija Bucić"
       - "Haoran Luo"
       - "Abhishek Methuku"
-    location: "Revised Nov 23 one-endpoint manuscript, Theorem 1"
-    note: "LaTeX source SHA-256 ad69acd550c1e342867a24e1eea095e7e3b7304212a80e4124ed89cd5815e91e."
+    location: "13 December 2026, Theorem 1"
+    note: "PDF SHA-256 a2566ee41977d2112ac0375c46e8580112bc7cca90ee20e40336fb42e1ab7ea1."
+related_formalizations:
+  - id: "https://github.com/methuku-git-hub/locally-ramsey-lean/tree/c0e129b37ab3fc891b2fb7b7dda9583b2b2530b9"
+    relationship: "builds-on"
+    note: >-
+      PALOMAR-2026-11-26-000030, version 1, covers the November theorem.
+      We reuse its definitions, auxiliary results and binary construction.
+      The lower bound here is stronger.
 status:
-  scope: "Both inequalities in Theorem 1 of the revised Nov 23 manuscript."
+  scope: >-
+    Both inequalities of Theorem 1 are proved together, without additional
+    hypotheses. The separate module Consequences proves growth faster than
+    every fixed power and the two negative answers. Only Theorem 1 is
+    selected for comparison.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
   main_results:
-    - declaration: "LocallyRamsey.lower_bound"
-      file: "Solution.lean"
-      sorry_count: 0
-      axioms: ["propext", "Classical.choice", "Quot.sound"]
-      comparator_config: "comparator.json"
-    - declaration: "LocallyRamsey.upper_bound"
+    - declaration: "LocallyRamsey.locally_ramsey_bounds"
       file: "Solution.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -48,24 +51,36 @@ status:
 automation:
   methods:
     - method: "agent"
-      models: ["GPT-6.2-Sol"]
+      models: ["GPT-6"]
       framework: "OpenAI Codex"
       tool_setup: >-
-        OpenAI Codex developed and checked the Lean proofs under the
-        direction of Abhishek Methuku, using Lean 4, Mathlib and Comparator.
+        Abhishek Methuku provided the manuscript and directed the work.
+        OpenAI Codex adapted the mathematical arguments, wrote the Lean
+        proofs and ran the checks with Lean 4, Mathlib and Comparator.
       cost:
         spend_usd: "not tracked"
 fidelity:
   divergences: >-
-    The upper estimate is expressed as an eventual bound for every fixed
-    positive excess over the coefficient 9/2. A graph on n vertices uses Fin n.
-    The lower proof rounds the finite sampling parameters and uses
-    ceil(r / (ln r)^2) as the cutoff on the number of vertices whose groups
-    have many intersections. The resulting lower bound has the denominator
-    and logarithm base stated in Theorem 1.
+    The formal statement has the same threshold, ceiling, logarithm bases,
+    asymptotic range and quantifiers as Theorem 1. Graphs have vertex set
+    Fin n. The lower proof uses bounded weights with an additive error
+    in the distribution estimate, sums over choices in one row at a time,
+    and bounds recursive scores for branching patterns. Some intermediate
+    parameters differ from the draft. The upper proof deduces the stated
+    inequality from the earlier, sharper binary construction in this
+    repository. The manuscript's intermediate lemmas are not all
+    formalized in their original form.
 review:
   status: "agent-reviewed"
   notes: >-
-    Both bounds passed local Comparator with Lean and NanoDa. The macOS
-    invocation used the option to disable sandboxing. Palomar verification
-    of a public commit is pending.
+    Codex checked the supplied draft, compared the statement and definitions
+    with Theorem 1, and audited the axioms in Lean. No independent human
+    review of the Lean translation is claimed.
+alignment:
+  namespace: "LocallyRamsey"
+  statements:
+    - source: "Theorem 1, 13 December 2026"
+      lean: "LocallyRamsey.locally_ramsey_bounds"
+      module: "Solution"
+      status: "proved"
+      note: "One pair of positive constants and one threshold work for both inequalities."

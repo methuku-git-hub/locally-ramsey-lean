@@ -8,10 +8,8 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Base
 /-!
 # Upper and lower bounds for locally Ramsey graphs
 
-These are the two inequalities in Theorem 1 of the revised Nov 23 manuscript
-of Balogh, Bucić, Luo and Methuku. The lower bound has exponent $7/2$ with
-a power of the iterated base-two logarithm in the denominator. The upper bound is asymptotic
-with leading coefficient $9/2$ in the base-two logarithm of the threshold.
+Theorem 1 of the 13 December 2026 draft by József Balogh, Matija Bucić,
+Haoran Luo and Abhishek Methuku.
 -/
 
 namespace LocallyRamsey
@@ -33,19 +31,13 @@ base-two logarithm of the graph order. -/
 noncomputable def target (n : ℕ) : ℕ :=
   ⌈Real.logb 2 (n : ℝ)⌉₊
 
-/-- The lower bound in Theorem 1, with base-two logarithms. -/
-theorem lower_bound :
-    ∃ n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n →
-      (Real.logb 2 (n : ℝ)) ^ (7 / 2 : ℝ) / (Real.logb 2 (Real.logb 2 (n : ℝ))) ^ 24
-        < (threshold n (target n) : ℝ) := by
-  sorry
-
-/-- The upper bound in Theorem 1. Every coefficient strictly greater
-than `9/2` works for all sufficiently large graph orders. -/
-theorem upper_bound :
-    ∀ ε : ℝ, 0 < ε → ∃ n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n →
-      (threshold n (target n) : ℝ) ≤
-        (2 : ℝ) ^ ((9 / 2 + ε) * (Real.logb 2 (Real.logb 2 (n : ℝ))) ^ 2) := by
+/-- Theorem 1. The graph order is n and the target size is ⌈log₂ n⌉.
+The logarithms in the bounds on the threshold are natural. -/
+theorem locally_ramsey_bounds :
+    ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n →
+      c * (Real.log (Real.log (n : ℝ)))^2 / Real.log (Real.log (Real.log (n : ℝ))) ≤
+        Real.log (threshold n (target n) : ℝ) ∧
+      Real.log (threshold n (target n) : ℝ) ≤ C * (Real.log (Real.log (n : ℝ)))^2 := by
   sorry
 
 end LocallyRamsey

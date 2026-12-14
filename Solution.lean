@@ -1,25 +1,19 @@
 module
 
-public import LocallyRamsey.Upper.LocalBound
-public import LocallyRamsey.Lower.MainBound
+public import LocallyRamsey.Short.Bounds
+public import LocallyRamsey.Short.LemmaTwo
 
 public section
 
 namespace LocallyRamsey
 
-/-- The lower bound in Theorem 1, with base-two logarithms. -/
-theorem lower_bound :
-    ∃ n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n →
-      (Real.logb 2 (n : ℝ)) ^ (7 / 2 : ℝ) / (Real.logb 2 (Real.logb 2 (n : ℝ))) ^ 24
-        < (threshold n (target n) : ℝ) :=
-  main_lower_bound
-
-/-- The upper bound in Theorem 1, with each fixed coefficient greater than
-`9/2`. -/
-theorem upper_bound :
-    ∀ ε : ℝ, 0 < ε → ∃ n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n →
-      (threshold n (target n) : ℝ) ≤
-        (2 : ℝ) ^ ((9 / 2 + ε) * (Real.logb 2 (Real.logb 2 (n : ℝ))) ^ 2) :=
-  BinaryTree.main_upper_bound
+/-- Theorem 1. The graph order is n and the target size is ⌈log₂ n⌉.
+The logarithms in the bounds on the threshold are natural. -/
+theorem locally_ramsey_bounds :
+    ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n →
+      c * (Real.log (Real.log (n : ℝ)))^2 / Real.log (Real.log (Real.log (n : ℝ))) ≤
+        Real.log (threshold n (target n) : ℝ) ∧
+      Real.log (threshold n (target n) : ℝ) ≤ C * (Real.log (Real.log (n : ℝ)))^2 :=
+  Short.bounds_of_distribution Short.distribution_lemma
 
 end LocallyRamsey

@@ -1,0 +1,32 @@
+LocallyRamsey.locally_ramsey_bounds :
+  ∃ c C,
+    0 < c ∧
+      0 < C ∧
+        ∃ n₀,
+          ∀ (n : ℕ),
+            n₀ ≤ n →
+              c * Real.log (Real.log ↑n) ^ 2 / Real.log (Real.log (Real.log ↑n)) ≤
+                  Real.log ↑(LocallyRamsey.threshold n (LocallyRamsey.target n)) ∧
+                Real.log ↑(LocallyRamsey.threshold n (LocallyRamsey.target n)) ≤ C * Real.log (Real.log ↑n) ^ 2
+def LocallyRamsey.IsLocallyRamsey.{u_1} : {V : Type u_1} → SimpleGraph V → ℕ → ℕ → Prop :=
+fun {V} G m r => ∀ (A : Finset V), A.card = m → (∃ K ⊆ A, G.IsNClique r K) ∧ ∃ I ⊆ A, Gᶜ.IsNClique r I
+def LocallyRamsey.threshold : ℕ → ℕ → ℕ :=
+fun n r => sInf {m | ∃ G, LocallyRamsey.IsLocallyRamsey G m r}
+def LocallyRamsey.target : ℕ → ℕ :=
+fun n => ⌈Real.logb 2 ↑n⌉₊
+'LocallyRamsey.Short.distribution_lemma' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LocallyRamsey.Short.Large.finite_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LocallyRamsey.Short.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LocallyRamsey.locally_ramsey_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+LocallyRamsey.faster_than_every_power (p : ℝ) :
+  Filter.Tendsto (fun n => ↑(LocallyRamsey.threshold n (LocallyRamsey.target n)) / Real.log ↑n ^ p) Filter.atTop
+    Filter.atTop
+LocallyRamsey.erdos :
+  ∀ᶠ (n : ℕ) in Filter.atTop,
+    ∀ (G : SimpleGraph (Fin n)), ¬LocallyRamsey.IsLocallyRamsey G ⌈Real.logb 2 ↑n ^ 3⌉₊ (LocallyRamsey.target n)
+LocallyRamsey.alon_sudakov :
+  ∀ᶠ (n : ℕ) in Filter.atTop,
+    ∀ (G : SimpleGraph (Fin n)), ¬LocallyRamsey.IsLocallyRamsey G ⌈Real.log ↑n ^ 100⌉₊ ⌈Real.log ↑n⌉₊
+'LocallyRamsey.faster_than_every_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LocallyRamsey.erdos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LocallyRamsey.alon_sudakov' depends on axioms: [propext, Classical.choice, Quot.sound]

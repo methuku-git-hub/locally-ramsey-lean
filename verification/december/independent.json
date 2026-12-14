@@ -1,0 +1,24 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "LocallyRamsey.locally_ramsey_bounds"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "external_kernels": {
+    "con-ron": [
+      "con-ron"
+    ],
+    "con-leche": [
+      "con-leche"
+    ],
+    "nanoda": [
+      "nanoda_bin"
+    ]
+  }
+}
