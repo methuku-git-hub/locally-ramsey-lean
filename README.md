@@ -18,18 +18,40 @@ order $\ln\ln\ln n$. In particular, $m(n)$ grows faster than every fixed
 power of $\log n$. This gives negative answers to a question of Erdős
 (1991) and a question of Alon and Sudakov (2007).
 
-## Lean formalisation
+## The main theorem
 
-[Theorem 1](Solution.lean) proves both inequalities together. The same two
-positive constants and the same starting value of $n$ work throughout.
-There are no additional hypotheses.
+Let $m_n(r)$ be the least $m$ for which there is a graph on $n$ vertices
+in which every set of $m$ vertices contains both a clique and an independent
+set of order $r$. Thus $m(n)=m_n(\lceil\log_2 n\rceil)$. All logarithms
+are natural unless the base is indicated.
 
-The [independent statement](Challenge.lean) defines `threshold n (target n)`
-as $m(n)$. A graph has vertex set $\{0,\ldots,n-1\}$. We take the
-least $m$ for which some graph has the required property on every set
-of exactly $m$ vertices. In Lean, an independent set is a clique in the
-complement. The condition holds vacuously for $m=n+1$, so the set over
-which we take the minimum is nonempty.
+**Theorem 1.** There are absolute constants $c,C>0$ such that for all sufficiently large $n$,
+
+$$
+c\,\frac{(\log\log n)^2}{\log\log\log n}
+\le \log m_n\big(\lceil\log_2 n\rceil\big)
+\le C(\log\log n)^2.
+$$
+
+### Exact Lean statement
+
+In the namespace `LocallyRamsey`, [Theorem 1](Solution.lean#L12-L17) reads
+
+```lean
+theorem locally_ramsey_bounds :
+    ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n →
+      c * (Real.log (Real.log (n : ℝ)))^2 / Real.log (Real.log (Real.log (n : ℝ))) ≤
+        Real.log (threshold n (target n) : ℝ) ∧
+      Real.log (threshold n (target n) : ℝ) ≤ C * (Real.log (Real.log (n : ℝ)))^2 :=
+  Short.bounds_of_distribution Short.distribution_lemma
+```
+
+Here [`target n`](Challenge.lean#L31-L32) is $\lceil\log_2 n\rceil$ and
+[`threshold n r`](Challenge.lean#L24-L27) is $m_n(r)$. The definition of
+[`IsLocallyRamsey`](Challenge.lean#L17-L22) expresses an independent set
+as a clique in the complement.
+
+## Proof guide
 
 [Consequences.lean](Consequences.lean) proves that
 $m(n)/(\ln n)^p\to\infty$ for every fixed real $p$ and states the two
