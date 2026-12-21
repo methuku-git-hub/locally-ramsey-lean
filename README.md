@@ -10,7 +10,7 @@ set of order $\lceil\log_2 n\rceil$. We prove that there are absolute
 constants $c,C>0$ such that, for all sufficiently large $n$,
 
 $$
-c\,\frac{(\ln\ln n)^2}{\ln\ln\ln n} \le \ln m(n) \le C(\ln\ln n)^2.
+c \frac{(\ln\ln n)^2}{\ln\ln\ln n} \le \ln m(n) \le C(\ln\ln n)^2.
 $$
 
 Thus the upper and lower bounds on $\ln m(n)$ differ by a factor of
@@ -25,7 +25,7 @@ positive constants and the same starting value of $n$ work throughout.
 There are no additional hypotheses.
 
 The [independent statement](Challenge.lean) defines `threshold n (target n)`
-as $m(n)$. A graph has vertex set $\{0,\ldots,n-1\}$. We take the
+as $m(n)$. A graph has vertex set $\lbrace 0,\ldots,n-1\rbrace$. We take the
 least $m$ for which some graph has the required property on every set
 of exactly $m$ vertices. In Lean, an independent set is a clique in the
 complement. The condition holds vacuously for $m=n+1$, so the set over
