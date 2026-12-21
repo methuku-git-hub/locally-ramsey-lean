@@ -10,7 +10,7 @@ set of order $\lceil\log_2 n\rceil$. We prove that there are absolute
 constants $c,C>0$ such that, for all sufficiently large $n$,
 
 $$
-c\,\frac{(\ln\ln n)^2}{\ln\ln\ln n} \le \ln m(n) \le C(\ln\ln n)^2.
+c \frac{(\ln\ln n)^2}{\ln\ln\ln n} \le \ln m(n) \le C(\ln\ln n)^2.
 $$
 
 Thus the upper and lower bounds on $\ln m(n)$ differ by a factor of
@@ -28,7 +28,7 @@ are natural unless the base is indicated.
 **Theorem 1.** There are absolute constants $c,C>0$ such that for all sufficiently large $n$,
 
 $$
-c\,\frac{(\log\log n)^2}{\log\log\log n}
+c \frac{(\log\log n)^2}{\log\log\log n}
 \le \log m_n\big(\lceil\log_2 n\rceil\big)
 \le C(\log\log n)^2.
 $$
