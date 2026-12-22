@@ -2,6 +2,8 @@
 
 **József Balogh, Matija Bucić, Haoran Luo and Abhishek Methuku**
 
+[Paper page and abstract](https://methuku-git-hub.github.io/papers/locally-ramsey-graphs/) · [PALOMAR-2026-11-26-000030 v2](https://palomar-registry.org/entry?id=PALOMAR-2026-11-26-000030&version=2)
+
 ## Abstract
 
 Let $m(n)$ be the least $m$ for which there is a graph on $n$ vertices
